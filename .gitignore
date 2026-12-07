@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Never commit recordings, transcripts or notes
+*.m4a
+*.wav
+*.flac
+*.aiff
+meetings/
+Meetings/
+
+# macOS
+.DS_Store
