@@ -7,6 +7,7 @@ import subprocess
 import rumps
 
 from . import pipeline
+from .awake import KeepAwake
 from .config import load_config
 from .meeting import DONE, NOTES_FAILED, TRANSCRIPTION_FAILED, create_meeting, format_duration, list_meetings
 from .notify import notify
@@ -42,6 +43,11 @@ class MeetApp(rumps.App):
         self.discard_item = rumps.MenuItem("Discard Recording", callback=None)
         self.status_item = rumps.MenuItem("Idle", callback=None)
         self.recent_menu = rumps.MenuItem("Recent Meetings")
+        self.keep_awake = KeepAwake()
+        self.awake_item = rumps.MenuItem("Prevent Sleep", callback=self.toggle_keep_awake)
+        if self.cfg.keep_awake:
+            self.keep_awake.on()
+        self.awake_item.state = int(self.keep_awake.active)
         self.menu = [
             self.start_item,
             self.stop_item,
@@ -51,6 +57,7 @@ class MeetApp(rumps.App):
             self.status_item,
             self.recent_menu,
             rumps.MenuItem("Open Meetings Folder", callback=lambda _: open_path(self.cfg.home)),
+            self.awake_item,
             None,
             rumps.MenuItem("Edit Glossary…", callback=lambda _: open_text(self.cfg.glossary_path)),
             rumps.MenuItem("Edit Notes Prompt…", callback=lambda _: open_text(self.cfg.prompt_path)),
@@ -162,6 +169,14 @@ class MeetApp(rumps.App):
     def periodic(self, _):
         pipeline.spawn_worker(self.cfg)  # retries failed steps, then deletes old audio
 
+    def toggle_keep_awake(self, _):
+        """Turn sleep prevention on/off for this session (config.toml sets the default)."""
+        if self.keep_awake.active:
+            self.keep_awake.off()
+        else:
+            self.keep_awake.on()
+        self.awake_item.state = int(self.keep_awake.active)
+
     def retry_failed(self, _):
         for m in list_meetings(self.cfg):
             if m.status in (NOTES_FAILED, TRANSCRIPTION_FAILED):
@@ -202,6 +217,7 @@ class MeetApp(rumps.App):
             if choice != 1:
                 return
             self.stop_recording(None)
+        self.keep_awake.off()
         rumps.quit_application()
 
 

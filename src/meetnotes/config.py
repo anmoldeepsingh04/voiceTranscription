@@ -33,6 +33,10 @@ notes_model = ""
 
 # Give up on a single notes run after this many minutes.
 notes_timeout_minutes = 15
+
+# Keep the Mac from going to sleep while the menu bar app is running (the screen can
+# still turn off). Closing the lid still puts a MacBook to sleep.
+keep_awake = true
 """
 
 DEFAULT_GLOSSARY = """\
@@ -52,6 +56,7 @@ class Config:
     claude_path: str = ""
     notes_model: str = ""
     notes_timeout_minutes: int = 15
+    keep_awake: bool = True
 
     @property
     def config_path(self) -> Path:
